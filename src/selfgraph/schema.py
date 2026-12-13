@@ -319,8 +319,8 @@ class Schema(TopInputModel):
             for j, alias in enumerate(relation.aliases):
                 try:
                     key = normalize_rel_type(alias)
-                except ValidationError:
-                    continue
+                except ValidationError as exc:
+                    raise _consistency_error(("relations", i, "aliases", j), str(exc)) from None
                 owner = types.setdefault(key, i)
                 if owner != i:
                     raise _consistency_error(
