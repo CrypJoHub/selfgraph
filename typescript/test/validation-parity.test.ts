@@ -114,7 +114,7 @@ describe("validation parity", () => {
     }
   });
 
-  for (const [schema, field] of booleanCases) {
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])("keeps facts strength and confidence number parity for %s", async (value) => { const graph = new SelfGraph(new KuzuStore(":memory:", { buffer_pool_size: 128 << 20 })); try { await graph.initialize(); const a = await graph.entities.create("a", "T"); const b = await graph.entities.create("b", "T"); await expect(graph.preferences.create(a.id, "k", b.id, { strength: value })).rejects.toMatchObject({ code: "invalid_argument", hint: HINTS.invalid_argument, message: "preference strength must be a finite number" }); await expect(graph.insert.facts({ preferences: [{ subject_entity: a.id, key: "k", value_entity: b.id, strength: value }] })).rejects.toMatchObject({ code: "invalid_argument", hint: HINTS.invalid_argument, message: "preference strength must be a finite number" }); await expect(graph.relations.create(a.id, "R", b.id, { evidence: [{ source_id: "s", confidence: value }] })).rejects.toMatchObject({ code: "invalid_argument", hint: HINTS.invalid_argument, message: "evidence confidence must be a finite number" }); await expect(graph.insert.facts({ relations: [{ from_entity: a.id, type: "R", to_entity: b.id, evidence: [{ source_id: "s", confidence: value }] }] })).rejects.toMatchObject({ code: "invalid_argument", hint: HINTS.invalid_argument, message: "evidence confidence must be a finite number" }); } finally { await graph.close(); } }); for (const [schema, field] of booleanCases) {
     for (const value of ["false", 0, 1]) {
       it(`#376 rejects ${field}=${value}`, async () => {
         const input = JSON.parse(JSON.stringify(schema));
