@@ -325,3 +325,20 @@ def test_a_whole_float_row_cap_reports_an_integer_cap():
     with pytest.raises(StoreError) as caught:
         run(defaulted.run_cypher("UNWIND range(1, 3) AS n RETURN n"))
     assert str(caught.value) == "run_cypher stopped the query at its max_rows cap of 2 rows"
+
+
+def test_facts_strength_and_confidence_number_parity():
+    with SyncSelfGraph(make_store()) as graph:
+        a = graph.entities.create("a", "T")
+        b = graph.entities.create("b", "T")
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with pytest.raises(ValidationError) as exc:
+                graph.preferences.create(a.id, "k", b.id, strength=bad)
+            assert exc.value.code == "invalid_argument"
+            assert exc.value.hint == HINTS["invalid_argument"]
+            assert str(exc.value) == "preference strength must be a finite number"
+            with pytest.raises(ValidationError) as exc:
+                graph.relations.create(a.id, "R", b.id, evidence=[{"source_id": "s", "confidence": bad}])
+            assert exc.value.code == "invalid_argument"
+            assert exc.value.hint == HINTS["invalid_argument"]
+            assert str(exc.value) == "evidence confidence must be a finite number"
