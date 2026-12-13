@@ -336,6 +336,7 @@ def test_inconsistent_schemas_are_rejected_with_a_path(spec, message):
         ({"entities": [{"name": "Person", "parent": "Person"}]}, "entities[0].parent"),
         ({"relations": [{"type": "KNOWS"}, {"type": "knows"}]}, "relations[1].type"),
         ({"relations": [{"type": "KNOWS"}, {"type": "OWNS", "aliases": ["knows"]}]}, "relations[1].aliases[0]"),
+        ({"relations": [{"type": "WORKS_AT", "aliases": ["!!!"]}]}, "relations[0].aliases[0]"),
         *(
             (
                 {"entities": [{"name": "Person"}], "relations": [{"type": "R", side: {"types": ["Unknown"]}}]},

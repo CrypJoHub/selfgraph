@@ -361,7 +361,7 @@ function schemaProblem(schema: z.output<typeof SchemaObject>): [Array<string | n
         key = normalizeRelType(alias);
       } catch (err) {
         if (!(err instanceof ValidationError)) throw err;
-        continue;
+        return [["relations", i, "aliases", j], err.message];
       }
       if (!types.has(key)) types.set(key, i);
       const owner = types.get(key) as number;
