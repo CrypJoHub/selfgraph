@@ -244,6 +244,10 @@ describe("Schema.parse and asSchema", () => {
       },
       "relations[1].aliases[0]: 'employed-by' is already a name or alias of relation type 'OWNS'",
     ],
+    [
+      { relations: [{ type: "WORKS_AT", aliases: ["!!!"] }] },
+      "relations[0].aliases[0]: relation type cannot be empty; use a verb phrase, e.g. 'works at' or 'WORKS_AT'",
+      ],
     [{ entities: [{ name: "A" }, { name: "B", parent: "X" }] }, "entities[1].parent: unknown type 'X'"],
     [
       { entities: [{ name: "A" }], relations: [{ type: "R", to: { types: ["A", "B"] } }] },
